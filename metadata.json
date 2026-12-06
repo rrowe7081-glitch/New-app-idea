@@ -1,0 +1,6 @@
+{
+  "name": "TerpKit",
+  "description": "Your calm botanical toolkit for live session tracking, strain finding, stash & smoke spots, news, and collectible art card trading.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

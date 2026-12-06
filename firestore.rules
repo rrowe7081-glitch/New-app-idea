@@ -1,0 +1,1040 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidStringList(val, maxItems) {
+      return val is list &&
+             val.size() <= maxItems &&
+             (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidMomentsList(val) {
+      return val is list &&
+             val.size() <= 20 &&
+             (val.size() == 0 || (
+               val[0] is map &&
+               val[0].keys().hasOnly(['timestampSeconds', 'note']) &&
+               val[0].timestampSeconds is int &&
+               val[0].timestampSeconds >= 0 &&
+               val[0].timestampSeconds <= 86400 &&
+               val[0].note is string &&
+               val[0].note.size() <= 160
+             ));
+    }
+
+    function isValidSessionEntry(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.strainName is string &&
+             data.strainName.size() >= 1 &&
+             data.strainName.size() <= 80 &&
+             data.strainType in ['Indica', 'Sativa', 'Hybrid', 'CBD'] &&
+             data.method in ['Joint', 'Pipe', 'Bong', 'Vape', 'Dab', 'Edible', 'Other'] &&
+             data.thcPercent is number &&
+             data.thcPercent >= 0 &&
+             data.thcPercent <= 100 &&
+             data.cbdPercent is number &&
+             data.cbdPercent >= 0 &&
+             data.cbdPercent <= 100 &&
+             data.dosage is string &&
+             data.dosage.size() <= 40 &&
+             (!('intention' in data) || (data.intention is string && data.intention.size() <= 40)) &&
+             (!('setting' in data) || (data.setting is string && data.setting.size() <= 40)) &&
+             (!('moodBefore' in data) || (data.moodBefore is int && data.moodBefore >= 0 && data.moodBefore <= 5)) &&
+             (!('moodAfter' in data) || (data.moodAfter is int && data.moodAfter >= 0 && data.moodAfter <= 5)) &&
+             (!('feelingRating' in data) || (data.feelingRating is int && data.feelingRating >= 0 && data.feelingRating <= 10)) &&
+             (!('timeOfDay' in data) || (data.timeOfDay is string && data.timeOfDay.size() <= 24)) &&
+             (!('sessionTimestampMillis' in data) || (data.sessionTimestampMillis is int && data.sessionTimestampMillis >= 0 && data.sessionTimestampMillis <= 4102444800000)) &&
+             (!('sideEffects' in data) || isValidStringList(data.sideEffects, 6)) &&
+             (!('hitCount' in data) || (data.hitCount is int && data.hitCount >= 0 && data.hitCount <= 500)) &&
+             (!('moments' in data) || isValidMomentsList(data.moments)) &&
+             (!('spotId' in data) || (data.spotId is string && data.spotId.size() <= 128)) &&
+             (!('spotName' in data) || (data.spotName is string && data.spotName.size() <= 80)) &&
+             isValidStringList(data.terpenes, 7) &&
+             isValidStringList(data.aromas, 7) &&
+             isValidStringList(data.effects, 10) &&
+             data.rating is int &&
+             data.rating >= 1 &&
+             data.rating <= 5 &&
+             data.durationSeconds is int &&
+             data.durationSeconds >= 0 &&
+             data.durationSeconds <= 86400 &&
+             (!('hydrationCount' in data) || (data.hydrationCount is int && data.hydrationCount >= 0 && data.hydrationCount <= 100)) &&
+             data.notes is string &&
+             data.notes.size() <= 1000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidStashStrain(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 80 &&
+             data.strainType in ['Indica', 'Sativa', 'Hybrid', 'CBD'] &&
+             data.thcPercent is number &&
+             data.thcPercent >= 0 &&
+             data.thcPercent <= 100 &&
+             data.cbdPercent is number &&
+             data.cbdPercent >= 0 &&
+             data.cbdPercent <= 100 &&
+             isValidStringList(data.terpenes, 7) &&
+             isValidStringList(data.aromas, 7) &&
+             data.favorite is bool &&
+             data.inStock is bool &&
+             data.notes is string &&
+             data.notes.size() <= 500 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidSmokeSpot(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 80 &&
+             data.latitude is number &&
+             data.latitude >= -90 &&
+             data.latitude <= 90 &&
+             data.longitude is number &&
+             data.longitude >= -180 &&
+             data.longitude <= 180 &&
+             data.notes is string &&
+             data.notes.size() <= 400 &&
+             data.favorite is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isAppMaker() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email is string &&
+             request.auth.token.email.lower() == 'rrowe7081@gmail.com';
+    }
+
+    function isValidRarity(r) {
+      return r in [
+        'Common', 'Uncommon', 'Rare', 'Very Rare', 'Mythical', 'Legendary',
+        'Ultra Rare', 'Prismatic'
+      ];
+    }
+
+    function isValidCollectibleCard(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             (!('catalogId' in data) || (data.catalogId is string && data.catalogId.size() <= 60)) &&
+             data.strainName is string &&
+             data.strainName.size() >= 1 &&
+             data.strainName.size() <= 80 &&
+             data.strainType in ['Indica', 'Sativa', 'Hybrid', 'CBD'] &&
+             isValidStringList(data.effects, 6) &&
+             isValidStringList(data.terpenes, 5) &&
+             data.thcLabel is string &&
+             data.thcLabel.size() <= 24 &&
+             isValidRarity(data.rarityTier) &&
+             data.cardSeed is int &&
+             data.cardSeed >= 0 &&
+             data.cardSeed <= 1000000 &&
+             data.unlockedAt is timestamp &&
+             data.unlockedAt <= request.time;
+    }
+
+    function isValidCommunityPost(data) {
+      return data.authorId is string &&
+             data.authorId == request.auth.uid &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 60 &&
+             data.strainName is string &&
+             data.strainName.size() >= 1 &&
+             data.strainName.size() <= 80 &&
+             data.strainType in ['Indica', 'Sativa', 'Hybrid', 'CBD'] &&
+             isValidStringList(data.effects, 8) &&
+             data.hitCount is int &&
+             data.hitCount >= 0 &&
+             data.hitCount <= 500 &&
+             data.moodBefore is int &&
+             data.moodBefore >= 0 &&
+             data.moodBefore <= 5 &&
+             data.moodAfter is int &&
+             data.moodAfter >= 0 &&
+             data.moodAfter <= 5 &&
+             data.caption is string &&
+             data.caption.size() <= 500 &&
+             data.spotName is string &&
+             data.spotName.size() <= 80 &&
+             (!('hasLocation' in data) || data.hasLocation is bool) &&
+             (!('latitude' in data) || (data.latitude is number && data.latitude >= -90 && data.latitude <= 90)) &&
+             (!('longitude' in data) || (data.longitude is number && data.longitude >= -180 && data.longitude <= 180)) &&
+             (!('areaLabel' in data) || (data.areaLabel is string && data.areaLabel.size() <= 80)) &&
+             data.mediaType in ['NONE', 'IMAGE', 'VIDEO'] &&
+             data.thumbnailBase64 is string &&
+             data.thumbnailBase64.size() <= 450000 &&
+             data.localMediaUri is string &&
+             data.localMediaUri.size() <= 500 &&
+             data.likeCount is int &&
+             data.likeCount >= 0 &&
+             data.likeCount <= 1000000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidFollowingEntry(data, targetUserId) {
+      return data.targetUserId is string &&
+             data.targetUserId == targetUserId &&
+             data.targetName is string &&
+             data.targetName.size() >= 1 &&
+             data.targetName.size() <= 60 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidWellnessSettings(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.weeklySessionGoal is int &&
+             data.weeklySessionGoal >= 1 &&
+             data.weeklySessionGoal <= 50 &&
+             data.tBreakActive is bool &&
+             data.tBreakGoalDays is int &&
+             data.tBreakGoalDays >= 1 &&
+             data.tBreakGoalDays <= 365 &&
+             (!('tBreakStartedAt' in data) ||
+               data.tBreakStartedAt == null ||
+               (data.tBreakStartedAt is timestamp && data.tBreakStartedAt <= request.time)) &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidNewsPreferences(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.followedTopics is list &&
+             data.followedTopics.size() <= 4 &&
+             data.followedTopics.hasOnly(['POLICY', 'STRAINS', 'SCIENCE', 'CULTURE']) &&
+             data.followedSources is list &&
+             data.followedSources.size() <= 25 &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidPackProgress(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.checkInDays is list &&
+             data.checkInDays.size() <= 7 &&
+             data.lastCheckInDay is string &&
+             data.lastCheckInDay.size() <= 16 &&
+             data.weeksCompleted is int &&
+             data.weeksCompleted >= 0 &&
+             data.weeksCompleted <= 10000 &&
+             data.unopenedPacks is list &&
+             data.unopenedPacks.size() <= 24 &&
+             data.unopenedPacks.hasOnly(['DAILY', 'VINTAGE_70S', 'TWILIGHT', 'GOLD_RARE']) &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidTradeCardMap(item) {
+      return item is map &&
+             item.keys().size() == 9 &&
+             item.keys().hasOnly([
+               'cardId', 'catalogId', 'strainName', 'strainType',
+               'rarityTier', 'thcLabel', 'cardSeed', 'effects', 'terpenes'
+             ]) &&
+             item.cardId is string && item.cardId.size() >= 1 && item.cardId.size() <= 128 &&
+             item.catalogId is string && item.catalogId.size() <= 60 &&
+             item.strainName is string && item.strainName.size() >= 1 && item.strainName.size() <= 80 &&
+             item.strainType in ['Indica', 'Sativa', 'Hybrid', 'CBD'] &&
+             isValidRarity(item.rarityTier) &&
+             item.thcLabel is string && item.thcLabel.size() <= 24 &&
+             item.cardSeed is int && item.cardSeed >= 0 && item.cardSeed <= 1000000 &&
+             item.effects is list && item.effects.size() <= 6 &&
+             item.terpenes is list && item.terpenes.size() <= 5;
+    }
+
+    function isValidTradeBundleList(items, minSize, maxSize) {
+      return items is list &&
+             items.size() >= minSize &&
+             items.size() <= maxSize &&
+             (items.size() < 1 || isValidTradeCardMap(items[0])) &&
+             (items.size() < 2 || isValidTradeCardMap(items[1])) &&
+             (items.size() < 3 || isValidTradeCardMap(items[2]));
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.displayName is string &&
+             data.displayName.size() <= 60 &&
+             data.handle is string &&
+             data.handle.size() <= 32 &&
+             data.bio is string &&
+             data.bio.size() <= 220 &&
+             data.statusText is string &&
+             data.statusText.size() <= 80 &&
+             data.avatarEmoji is string &&
+             data.avatarEmoji.size() <= 16 &&
+             data.avatarPhotoBase64 is string &&
+             data.avatarPhotoBase64.size() <= 450000 &&
+             data.orbitingEmojis is list &&
+             data.orbitingEmojis.size() <= 6 &&
+             data.bannerTheme in ['FOREST', 'TWILIGHT', 'SUNSET', 'LAVENDER', 'COSMIC', 'EMBER'] &&
+             data.accentTheme in ['SAGE', 'AMBER', 'LAVENDER', 'TEAL', 'ROSE', 'SKY'] &&
+             data.avatarFrame in ['NONE', 'GLOW', 'DOUBLE', 'BOTANICAL', 'PRISM'] &&
+             data.favoriteStrain is string &&
+             data.favoriteStrain.size() <= 80 &&
+             data.preferredMethod is string &&
+             data.preferredMethod.size() <= 40 &&
+             data.vibeTags is list &&
+             data.vibeTags.size() <= 6 &&
+             (!('isMaker' in data) || (data.isMaker is bool && (!data.isMaker || isAppMaker()))) &&
+             (!('wishlistKeys' in data) || (data.wishlistKeys is list && data.wishlistKeys.size() <= 30)) &&
+             (!('completedTrades' in data) || (data.completedTrades is int && data.completedTrades >= 0 && data.completedTrades <= 100000)) &&
+             (!('tradeStreak' in data) || (data.tradeStreak is int && data.tradeStreak >= 0 && data.tradeStreak <= 10000)) &&
+             (!('lastTradeDay' in data) || (data.lastTradeDay is string && data.lastTradeDay.size() <= 16)) &&
+             (!('tradeKudos' in data) || (data.tradeKudos is int && data.tradeKudos >= 0 && data.tradeKudos <= 100000)) &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidTradeProposerIdentityImmutable(inc, ext) {
+      return inc.proposerId == ext.proposerId &&
+             inc.proposerName == ext.proposerName &&
+             inc.proposerIsMaker == ext.proposerIsMaker &&
+             inc.get('targetUserId', '') == ext.get('targetUserId', '') &&
+             inc.get('targetUserName', '') == ext.get('targetUserName', '') &&
+             inc.wantedNote == ext.wantedNote &&
+             inc.createdAt == ext.createdAt;
+    }
+
+    function isValidTradeOfferedImmutable(inc, ext) {
+      return inc.offeredCardId == ext.offeredCardId &&
+             inc.offeredCatalogId == ext.offeredCatalogId &&
+             inc.offeredStrainName == ext.offeredStrainName &&
+             inc.offeredStrainType == ext.offeredStrainType &&
+             inc.offeredRarity == ext.offeredRarity &&
+             inc.offeredThcLabel == ext.offeredThcLabel &&
+             inc.offeredCardSeed == ext.offeredCardSeed &&
+             inc.offeredEffects == ext.offeredEffects &&
+             inc.offeredTerpenes == ext.offeredTerpenes &&
+             inc.get('offeredCards', []) == ext.get('offeredCards', []);
+    }
+
+    function isValidTradeResponderImmutable(inc, ext) {
+      return inc.responderId == ext.responderId &&
+             inc.responderName == ext.responderName &&
+             inc.responderIsMaker == ext.responderIsMaker &&
+             inc.responderCardId == ext.responderCardId &&
+             inc.responderCatalogId == ext.responderCatalogId &&
+             inc.responderStrainName == ext.responderStrainName &&
+             inc.responderStrainType == ext.responderStrainType &&
+             inc.responderRarity == ext.responderRarity &&
+             inc.responderThcLabel == ext.responderThcLabel &&
+             inc.responderCardSeed == ext.responderCardSeed &&
+             inc.responderEffects == ext.responderEffects &&
+             inc.responderTerpenes == ext.responderTerpenes &&
+             inc.get('responderCards', []) == ext.get('responderCards', []);
+    }
+
+    function isValidTradeProposerImmutable(inc, ext) {
+      return isValidTradeProposerIdentityImmutable(inc, ext) &&
+             isValidTradeOfferedImmutable(inc, ext);
+    }
+
+    function isValidCardTradeOfferedFields(data) {
+      return data.offeredCardId is string &&
+             data.offeredCardId.size() >= 1 &&
+             data.offeredCardId.size() <= 128 &&
+             data.offeredCatalogId is string &&
+             data.offeredCatalogId.size() <= 60 &&
+             data.offeredStrainName is string &&
+             data.offeredStrainName.size() >= 1 &&
+             data.offeredStrainName.size() <= 80 &&
+             data.offeredStrainType in ['Indica', 'Sativa', 'Hybrid', 'CBD'] &&
+             isValidRarity(data.offeredRarity) &&
+             data.offeredThcLabel is string &&
+             data.offeredThcLabel.size() <= 24 &&
+             data.offeredCardSeed is int &&
+             data.offeredCardSeed >= 0 &&
+             data.offeredCardSeed <= 1000000 &&
+             data.offeredEffects is list && data.offeredEffects.size() <= 6 &&
+             data.offeredTerpenes is list && data.offeredTerpenes.size() <= 5 &&
+             (!('offeredCards' in data) || isValidTradeBundleList(data.offeredCards, 1, 3));
+    }
+
+    function isValidCardTradeCreate(data) {
+      return data.status == 'OPEN' &&
+             data.proposerId is string &&
+             data.proposerId == request.auth.uid &&
+             data.proposerName is string &&
+             data.proposerName.size() >= 1 &&
+             data.proposerName.size() <= 60 &&
+             data.proposerIsMaker is bool &&
+             (!data.proposerIsMaker || isAppMaker()) &&
+             (!('targetUserId' in data) || (data.targetUserId is string && data.targetUserId.size() <= 128 && data.targetUserId != request.auth.uid)) &&
+             (!('targetUserName' in data) || (data.targetUserName is string && data.targetUserName.size() <= 60)) &&
+             isValidCardTradeOfferedFields(data) &&
+             data.wantedNote is string &&
+             data.wantedNote.size() <= 140 &&
+             data.responderId == '' &&
+             data.responderName == '' &&
+             data.responderIsMaker == false &&
+             data.responderCardId == '' &&
+             data.responderCatalogId == '' &&
+             data.responderStrainName == '' &&
+             data.responderStrainType in ['Indica', 'Sativa', 'Hybrid', 'CBD'] &&
+             data.responderRarity == '' &&
+             data.responderThcLabel == '' &&
+             data.responderCardSeed == 0 &&
+             data.responderEffects is list &&
+             data.responderEffects.size() == 0 &&
+             data.responderTerpenes is list &&
+             data.responderTerpenes.size() == 0 &&
+             (!('responderCards' in data) || (data.responderCards is list && data.responderCards.size() == 0)) &&
+             (!('lastActorId' in data) || (data.lastActorId == '' || data.lastActorId == request.auth.uid)) &&
+             (!('acceptedById' in data) || data.acceptedById == '') &&
+             (!('roundCount' in data) || data.roundCount == 0) &&
+             (!('negotiationNote' in data) || (data.negotiationNote is string && data.negotiationNote.size() <= 140)) &&
+             (!('kudosByProposer' in data) || data.kudosByProposer == false) &&
+             (!('kudosByResponder' in data) || data.kudosByResponder == false) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidCardTradeProposal(data) {
+      return data.responderId is string &&
+             data.responderId == request.auth.uid &&
+             data.responderName is string &&
+             data.responderName.size() >= 1 &&
+             data.responderName.size() <= 60 &&
+             data.responderIsMaker is bool &&
+             (!data.responderIsMaker || isAppMaker()) &&
+             data.responderCardId is string &&
+             data.responderCardId.size() >= 1 &&
+             data.responderCardId.size() <= 128 &&
+             data.responderCatalogId is string &&
+             data.responderCatalogId.size() <= 60 &&
+             data.responderStrainName is string &&
+             data.responderStrainName.size() >= 1 &&
+             data.responderStrainName.size() <= 80 &&
+             data.responderStrainType in ['Indica', 'Sativa', 'Hybrid', 'CBD'] &&
+             isValidRarity(data.responderRarity) &&
+             data.responderThcLabel is string &&
+             data.responderThcLabel.size() <= 24 &&
+             data.responderCardSeed is int &&
+             data.responderCardSeed >= 0 &&
+             data.responderCardSeed <= 1000000 &&
+             data.responderEffects is list && data.responderEffects.size() <= 6 &&
+             data.responderTerpenes is list && data.responderTerpenes.size() <= 5 &&
+             (!('responderCards' in data) || isValidTradeBundleList(data.responderCards, 1, 3)) &&
+             (!('negotiationNote' in data) || (data.negotiationNote is string && data.negotiationNote.size() <= 140));
+    }
+
+    match /users/{userId}/sessions/{sessionId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(sessionId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(sessionId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'strainName', 'strainType', 'method',
+                         'thcPercent', 'cbdPercent', 'dosage',
+                         'terpenes', 'aromas', 'effects', 'rating',
+                         'durationSeconds', 'notes',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'strainName', 'strainType', 'method',
+                         'thcPercent', 'cbdPercent', 'dosage',
+                         'intention', 'setting', 'moodBefore', 'moodAfter',
+                         'feelingRating', 'timeOfDay', 'sessionTimestampMillis', 'sideEffects',
+                         'hitCount', 'moments', 'spotId', 'spotName',
+                         'terpenes', 'aromas', 'effects', 'rating',
+                         'durationSeconds', 'notes',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSessionEntry(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidSessionEntry(incoming()) &&
+                       request.auth.uid == userId &&
+                       isValidId(sessionId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'strainName', 'strainType', 'method',
+                         'thcPercent', 'cbdPercent', 'dosage',
+                         'intention', 'setting', 'moodBefore', 'moodAfter',
+                         'feelingRating', 'timeOfDay', 'sessionTimestampMillis', 'sideEffects',
+                         'hitCount', 'moments', 'spotId', 'spotName',
+                         'terpenes', 'aromas', 'effects', 'rating',
+                         'durationSeconds', 'notes',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(sessionId);
+    }
+
+    match /users/{userId}/stash/{strainId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(strainId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(strainId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'strainType',
+                         'thcPercent', 'cbdPercent', 'terpenes', 'aromas',
+                         'favorite', 'inStock', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'strainType',
+                         'thcPercent', 'cbdPercent', 'terpenes', 'aromas',
+                         'favorite', 'inStock', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidStashStrain(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidStashStrain(incoming()) &&
+                       request.auth.uid == userId &&
+                       isValidId(strainId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'strainType', 'thcPercent', 'cbdPercent',
+                         'terpenes', 'aromas', 'favorite', 'inStock',
+                         'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(strainId);
+    }
+
+    match /users/{userId}/spots/{spotId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(spotId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(spotId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'latitude', 'longitude', 'notes', 'favorite', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'latitude', 'longitude', 'notes', 'favorite', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSmokeSpot(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidSmokeSpot(incoming()) &&
+                       request.auth.uid == userId &&
+                       isValidId(spotId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'latitude', 'longitude', 'notes', 'favorite', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(spotId);
+    }
+
+    match /users/{userId}/cards/{cardId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(cardId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(cardId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'strainName', 'strainType', 'effects',
+                         'terpenes', 'thcLabel', 'rarityTier', 'cardSeed', 'unlockedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'catalogId', 'strainName', 'strainType', 'effects',
+                         'terpenes', 'thcLabel', 'rarityTier', 'cardSeed', 'unlockedAt'
+                       ]) &&
+                       isValidCollectibleCard(incoming());
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(cardId);
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && (settingId == 'wellness' || settingId == 'news' || settingId == 'packProgress');
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       (
+                         (
+                           settingId == 'wellness' &&
+                           incoming().keys().hasAll([
+                             'userId', 'weeklySessionGoal', 'tBreakActive', 'tBreakGoalDays', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'userId', 'weeklySessionGoal', 'tBreakActive', 'tBreakGoalDays', 'tBreakStartedAt', 'updatedAt'
+                           ]) &&
+                           isValidWellnessSettings(incoming())
+                         ) ||
+                         (
+                           settingId == 'news' &&
+                           incoming().keys().hasAll([
+                             'userId', 'followedTopics', 'followedSources', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'userId', 'followedTopics', 'followedSources', 'updatedAt'
+                           ]) &&
+                           isValidNewsPreferences(incoming())
+                         ) ||
+                         (
+                           settingId == 'packProgress' &&
+                           incoming().keys().hasAll([
+                             'userId', 'checkInDays', 'lastCheckInDay', 'weeksCompleted', 'unopenedPacks', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'userId', 'checkInDays', 'lastCheckInDay', 'weeksCompleted', 'unopenedPacks', 'updatedAt'
+                           ]) &&
+                           isValidPackProgress(incoming())
+                         )
+                       );
+
+      allow update: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       (
+                         (
+                           settingId == 'wellness' &&
+                           isValidWellnessSettings(incoming()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'weeklySessionGoal', 'tBreakActive', 'tBreakGoalDays', 'tBreakStartedAt', 'updatedAt'
+                           ])
+                         ) ||
+                         (
+                           settingId == 'news' &&
+                           isValidNewsPreferences(incoming()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'followedTopics', 'followedSources', 'updatedAt'
+                           ])
+                         ) ||
+                         (
+                           settingId == 'packProgress' &&
+                           isValidPackProgress(incoming()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'checkInDays', 'lastCheckInDay', 'weeksCompleted', 'unopenedPacks', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && (settingId == 'wellness' || settingId == 'news' || settingId == 'packProgress');
+    }
+
+    match /users/{userId}/following/{targetUserId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(targetUserId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(targetUserId) &&
+                       targetUserId != userId &&
+                       incoming().keys().hasAll(['targetUserId', 'targetName', 'createdAt']) &&
+                       incoming().keys().hasOnly(['targetUserId', 'targetName', 'createdAt']) &&
+                       isValidFollowingEntry(incoming(), targetUserId);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(targetUserId);
+    }
+
+    match /communityPosts/{postId} {
+      allow get: if isSignedIn() && isValidId(postId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isValidId(postId) &&
+                       incoming().keys().hasAll([
+                         'authorId', 'authorName', 'strainName', 'strainType',
+                         'effects', 'hitCount', 'moodBefore', 'moodAfter',
+                         'caption', 'spotName', 'mediaType', 'thumbnailBase64',
+                         'localMediaUri', 'likeCount', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'authorId', 'authorName', 'strainName', 'strainType',
+                         'effects', 'hitCount', 'moodBefore', 'moodAfter',
+                         'caption', 'spotName', 'hasLocation', 'latitude', 'longitude', 'areaLabel',
+                         'mediaType', 'thumbnailBase64', 'localMediaUri', 'likeCount', 'createdAt'
+                       ]) &&
+                       incoming().likeCount == 0 &&
+                       isValidCommunityPost(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(postId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['likeCount']) &&
+                       incoming().likeCount is int &&
+                       incoming().likeCount >= 0 &&
+                       (incoming().likeCount == existing().likeCount + 1 ||
+                        incoming().likeCount == existing().likeCount - 1);
+
+      allow delete: if isSignedIn() && isValidId(postId) && existing().authorId == request.auth.uid;
+
+      match /likes/{userId} {
+        allow get: if isSignedIn() && isValidId(postId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(postId) && request.auth.uid == userId;
+        allow create: if isSignedIn() &&
+                         isValidId(postId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasOnly(['userId', 'createdAt']) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time;
+        allow delete: if isSignedIn() && isValidId(postId) && request.auth.uid == userId;
+      }
+
+      match /reports/{userId} {
+        allow get: if isSignedIn() && isValidId(postId) && request.auth.uid == userId;
+        allow create: if isSignedIn() &&
+                         isValidId(postId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasOnly(['userId', 'reason', 'createdAt']) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().reason is string &&
+                         incoming().reason.size() >= 1 &&
+                         incoming().reason.size() <= 200 &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time;
+      }
+    }
+
+    match /userProfiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'handle', 'bio', 'statusText',
+                         'avatarEmoji', 'avatarPhotoBase64', 'orbitingEmojis',
+                         'bannerTheme', 'accentTheme', 'avatarFrame',
+                         'favoriteStrain', 'preferredMethod', 'vibeTags', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'handle', 'bio', 'statusText',
+                         'avatarEmoji', 'avatarPhotoBase64', 'orbitingEmojis',
+                         'bannerTheme', 'accentTheme', 'avatarFrame',
+                         'favoriteStrain', 'preferredMethod', 'vibeTags', 'isMaker',
+                         'wishlistKeys', 'completedTrades', 'tradeStreak', 'lastTradeDay', 'tradeKudos',
+                         'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'handle', 'bio', 'statusText',
+                         'avatarEmoji', 'avatarPhotoBase64', 'orbitingEmojis',
+                         'bannerTheme', 'accentTheme', 'avatarFrame',
+                         'favoriteStrain', 'preferredMethod', 'vibeTags', 'isMaker',
+                         'wishlistKeys', 'completedTrades', 'tradeStreak', 'lastTradeDay', 'tradeKudos',
+                         'updatedAt'
+                       ]) &&
+                       (
+                         (
+                           request.auth.uid == userId &&
+                           isValidUserProfile(incoming())
+                         ) ||
+                         (
+                           request.auth.uid != userId &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['tradeKudos', 'updatedAt']) &&
+                           incoming().tradeKudos is int &&
+                           incoming().tradeKudos == existing().get('tradeKudos', 0) + 1 &&
+                           incoming().tradeKudos <= 100000 &&
+                           incoming().updatedAt is timestamp &&
+                           incoming().updatedAt <= request.time
+                         )
+                       );
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(userId);
+    }
+
+    match /cardTrades/{tradeId} {
+      allow get: if isSignedIn() && isValidId(tradeId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isValidId(tradeId) &&
+                       incoming().keys().hasOnly([
+                         'status', 'proposerId', 'proposerName', 'proposerIsMaker',
+                         'targetUserId', 'targetUserName',
+                         'offeredCardId', 'offeredCatalogId', 'offeredStrainName', 'offeredStrainType',
+                         'offeredRarity', 'offeredThcLabel', 'offeredCardSeed',
+                         'offeredEffects', 'offeredTerpenes', 'offeredCards', 'wantedNote',
+                         'responderId', 'responderName', 'responderIsMaker',
+                         'responderCardId', 'responderCatalogId', 'responderStrainName', 'responderStrainType',
+                         'responderRarity', 'responderThcLabel', 'responderCardSeed',
+                         'responderEffects', 'responderTerpenes', 'responderCards',
+                         'lastActorId', 'acceptedById', 'roundCount', 'negotiationNote',
+                         'kudosByProposer', 'kudosByResponder',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCardTradeCreate(incoming());
+
+      // Another user (or designated direct target) proposes a 1-3 card swap on an OPEN listing
+      allow update: if isSignedIn() &&
+                       isValidId(tradeId) &&
+                       existing().status == 'OPEN' &&
+                       incoming().status == 'PROPOSED' &&
+                       request.auth.uid != existing().proposerId &&
+                       (existing().get('targetUserId', '') == '' || existing().targetUserId == request.auth.uid) &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'status', 'responderId', 'responderName', 'responderIsMaker',
+                         'responderCardId', 'responderCatalogId', 'responderStrainName', 'responderStrainType',
+                         'responderRarity', 'responderThcLabel', 'responderCardSeed',
+                         'responderEffects', 'responderTerpenes', 'responderCards',
+                         'lastActorId', 'roundCount', 'negotiationNote', 'updatedAt'
+                       ]) &&
+                       isValidCardTradeProposal(incoming()) &&
+                       (!('lastActorId' in incoming()) || incoming().lastActorId == request.auth.uid) &&
+                       (!('roundCount' in incoming()) || incoming().roundCount == 1);
+
+      // Proposer sends a counter-offer updating their own offered bundle
+      allow update: if isSignedIn() &&
+                       isValidId(tradeId) &&
+                       existing().status in ['PROPOSED', 'COUNTERED'] &&
+                       incoming().status == 'COUNTERED' &&
+                       request.auth.uid == existing().proposerId &&
+                       request.auth.uid != existing().get('lastActorId', existing().responderId) &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'status', 'offeredCardId', 'offeredCatalogId', 'offeredStrainName', 'offeredStrainType',
+                         'offeredRarity', 'offeredThcLabel', 'offeredCardSeed',
+                         'offeredEffects', 'offeredTerpenes', 'offeredCards', 'wantedNote',
+                         'lastActorId', 'roundCount', 'negotiationNote', 'updatedAt'
+                       ]) &&
+                       isValidCardTradeOfferedFields(incoming()) &&
+                       incoming().lastActorId == request.auth.uid &&
+                       incoming().roundCount is int &&
+                       incoming().roundCount == existing().get('roundCount', 1) + 1 &&
+                       incoming().roundCount <= 20 &&
+                       (!('negotiationNote' in incoming()) || (incoming().negotiationNote is string && incoming().negotiationNote.size() <= 140));
+
+      // Responder sends a counter-offer updating their own responder bundle
+      allow update: if isSignedIn() &&
+                       isValidId(tradeId) &&
+                       existing().status in ['PROPOSED', 'COUNTERED'] &&
+                       incoming().status == 'COUNTERED' &&
+                       request.auth.uid == existing().responderId &&
+                       request.auth.uid != existing().get('lastActorId', existing().responderId) &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'status', 'responderId', 'responderName', 'responderIsMaker',
+                         'responderCardId', 'responderCatalogId', 'responderStrainName', 'responderStrainType',
+                         'responderRarity', 'responderThcLabel', 'responderCardSeed',
+                         'responderEffects', 'responderTerpenes', 'responderCards',
+                         'lastActorId', 'roundCount', 'negotiationNote', 'updatedAt'
+                       ]) &&
+                       isValidCardTradeProposal(incoming()) &&
+                       incoming().lastActorId == request.auth.uid &&
+                       incoming().roundCount is int &&
+                       incoming().roundCount == existing().get('roundCount', 1) + 1 &&
+                       incoming().roundCount <= 20;
+
+      // Non-lastActor participant accepts & locks the proposed/countered swap
+      allow update: if isSignedIn() &&
+                       isValidId(tradeId) &&
+                       existing().status in ['PROPOSED', 'COUNTERED'] &&
+                       incoming().status == 'ACCEPTED' &&
+                       (request.auth.uid == existing().proposerId || request.auth.uid == existing().responderId) &&
+                       request.auth.uid != existing().get('lastActorId', existing().responderId) &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'acceptedById', 'updatedAt']) &&
+                       (!('acceptedById' in incoming()) || incoming().acceptedById == request.auth.uid);
+
+      // Either participant declines/withdraws -> reopens to OPEN
+      allow update: if isSignedIn() &&
+                       isValidId(tradeId) &&
+                       existing().status in ['PROPOSED', 'COUNTERED'] &&
+                       incoming().status == 'OPEN' &&
+                       (request.auth.uid == existing().proposerId || request.auth.uid == existing().responderId) &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'status', 'responderId', 'responderName', 'responderIsMaker',
+                         'responderCardId', 'responderCatalogId', 'responderStrainName', 'responderStrainType',
+                         'responderRarity', 'responderThcLabel', 'responderCardSeed',
+                         'responderEffects', 'responderTerpenes', 'responderCards',
+                         'lastActorId', 'acceptedById', 'roundCount', 'negotiationNote', 'updatedAt'
+                       ]) &&
+                       incoming().responderId == '' &&
+                       incoming().responderName == '' &&
+                       incoming().responderIsMaker == false &&
+                       incoming().responderCardId == '' &&
+                       incoming().responderCatalogId == '' &&
+                       incoming().responderStrainName == '' &&
+                       incoming().responderRarity == '' &&
+                       incoming().responderThcLabel == '' &&
+                       incoming().responderCardSeed == 0 &&
+                       incoming().responderEffects.size() == 0 &&
+                       incoming().responderTerpenes.size() == 0 &&
+                       (!('responderCards' in incoming()) || incoming().responderCards.size() == 0);
+
+      // Other participant claims the accepted bundle -> COMPLETED
+      allow update: if isSignedIn() &&
+                       isValidId(tradeId) &&
+                       existing().status == 'ACCEPTED' &&
+                       incoming().status == 'COMPLETED' &&
+                       (request.auth.uid == existing().proposerId || request.auth.uid == existing().responderId) &&
+                       request.auth.uid != existing().get('acceptedById', existing().proposerId) &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      // One-way post-trade kudos flag flip by proposer on ACCEPTED or COMPLETED trade
+      allow update: if isSignedIn() &&
+                       isValidId(tradeId) &&
+                       existing().status in ['ACCEPTED', 'COMPLETED'] &&
+                       request.auth.uid == existing().proposerId &&
+                       existing().get('kudosByProposer', false) == false &&
+                       incoming().kudosByProposer == true &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['kudosByProposer', 'updatedAt']);
+
+      // One-way post-trade kudos flag flip by responder on ACCEPTED or COMPLETED trade
+      allow update: if isSignedIn() &&
+                       isValidId(tradeId) &&
+                       existing().status in ['ACCEPTED', 'COMPLETED'] &&
+                       request.auth.uid == existing().responderId &&
+                       existing().get('kudosByResponder', false) == false &&
+                       incoming().kudosByResponder == true &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['kudosByResponder', 'updatedAt']);
+
+      // Proposer cancels, or direct target declines an OPEN invite
+      allow update: if isSignedIn() &&
+                       isValidId(tradeId) &&
+                       existing().status in ['OPEN', 'PROPOSED', 'COUNTERED'] &&
+                       incoming().status == 'CANCELLED' &&
+                       (
+                         request.auth.uid == existing().proposerId ||
+                         (existing().status == 'OPEN' && existing().get('targetUserId', '') == request.auth.uid)
+                       ) &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(tradeId) &&
+                       existing().proposerId == request.auth.uid &&
+                       existing().status in ['OPEN', 'CANCELLED', 'COMPLETED'];
+    }
+
+    match /wonderTrades/{capsuleId} {
+      allow get: if isSignedIn() && isValidId(capsuleId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isValidId(capsuleId) &&
+                       incoming().keys().hasAll([
+                         'status', 'senderId', 'senderName', 'senderIsMaker', 'senderCard',
+                         'matcherId', 'matcherName', 'matcherIsMaker', 'matcherCard',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'status', 'senderId', 'senderName', 'senderIsMaker', 'senderCard',
+                         'matcherId', 'matcherName', 'matcherIsMaker', 'matcherCard',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().status == 'WAITING' &&
+                       incoming().senderId == request.auth.uid &&
+                       incoming().senderName is string && incoming().senderName.size() >= 1 && incoming().senderName.size() <= 60 &&
+                       incoming().senderIsMaker is bool && (!incoming().senderIsMaker || isAppMaker()) &&
+                       isValidTradeCardMap(incoming().senderCard) &&
+                       incoming().matcherId == '' &&
+                       incoming().matcherName == '' &&
+                       incoming().matcherIsMaker == false &&
+                       incoming().matcherCard == null &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isSignedIn() &&
+                       isValidId(capsuleId) &&
+                       incoming().senderId == existing().senderId &&
+                       incoming().senderName == existing().senderName &&
+                       incoming().senderIsMaker == existing().senderIsMaker &&
+                       incoming().senderCard == existing().senderCard &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().keys().hasOnly([
+                         'status', 'senderId', 'senderName', 'senderIsMaker', 'senderCard',
+                         'matcherId', 'matcherName', 'matcherIsMaker', 'matcherCard',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       (
+                         // Another user matches a WAITING capsule with their blind card
+                         (
+                           existing().status == 'WAITING' &&
+                           incoming().status == 'MATCHED' &&
+                           request.auth.uid != existing().senderId &&
+                           incoming().matcherId == request.auth.uid &&
+                           incoming().matcherName is string && incoming().matcherName.size() >= 1 && incoming().matcherName.size() <= 60 &&
+                           incoming().matcherIsMaker is bool && (!incoming().matcherIsMaker || isAppMaker()) &&
+                           isValidTradeCardMap(incoming().matcherCard)
+                         ) ||
+                         // Original sender unboxes & claims the matched mystery card
+                         (
+                           existing().status == 'MATCHED' &&
+                           incoming().status == 'CLAIMED' &&
+                           request.auth.uid == existing().senderId &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+                         ) ||
+                         // Original sender cancels an unmatched WAITING capsule
+                         (
+                           existing().status == 'WAITING' &&
+                           incoming().status == 'CANCELLED' &&
+                           request.auth.uid == existing().senderId &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(capsuleId) &&
+                       existing().senderId == request.auth.uid &&
+                       existing().status in ['CANCELLED', 'CLAIMED'];
+    }
+  }
+}

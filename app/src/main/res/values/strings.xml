@@ -1,0 +1,201 @@
+<resources>
+    <string name="app_name">TerpKit</string>
+
+    <!-- Auth & Onboarding -->
+    <string name="auth_headline">Your calm botanical toolkit</string>
+    <string name="auth_subtitle">Track live sessions, explore strains, curate your stash, pin smoke spots, and collect &amp; trade art cards.</string>
+    <string name="auth_google_button">Sign in with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="auth_privacy_note">Your private log, stash, and card vault sync securely to your Google account.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_confirm_title">Sign out of TerpKit?</string>
+    <string name="sign_out_confirm_body">Your sessions, stash, and collectible cards remain safely backed up to your account.</string>
+
+    <!-- Navigation -->
+    <string name="nav_menu_open">Open navigation menu</string>
+    <string name="nav_home">Home Feed</string>
+    <string name="nav_today">Sesh Mode</string>
+    <string name="nav_journal">Journal</string>
+    <string name="nav_stash">Stash</string>
+    <string name="nav_insights">Insights</string>
+    <string name="nav_finder">Strain Finder</string>
+    <string name="nav_spots">Smoke Spots</string>
+    <string name="nav_news">Cannabis News</string>
+    <string name="nav_cards">Rare Cards</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_feed">Home</string>
+    <string name="action_log_sesh">Log Sesh</string>
+
+    <!-- Cannabis News -->
+    <string name="news_title">Cannabis News</string>
+    <string name="news_search_hint">Search policy, strains, science, culture…</string>
+    <string name="news_read_full">Read Full Article</string>
+    <string name="news_refresh">Refresh</string>
+    <string name="news_empty_title">No matching articles</string>
+    <string name="news_empty_body">Try clearing your topic filter or search keyword, or refresh for new headlines.</string>
+    <string name="news_error_body">Could not load live cannabis headlines right now. Check your connection and try again.</string>
+    <string name="news_follow_prompt_title">Follow cannabis news</string>
+    <string name="news_follow_prompt_body">Pick topics or outlets to mix only the headlines you care about into For You.</string>
+    <string name="news_follow_prompt_cta">Choose News</string>
+    <string name="news_manage_title">Manage News Follows</string>
+    <string name="news_manage_subtitle">Articles matching any followed topic or outlet appear right inside your For You feed.</string>
+    <string name="news_manage_topics">Topics</string>
+    <string name="news_manage_sources">News Outlets</string>
+    <string name="news_manage_save">Save Preferences</string>
+    <string name="news_manage_clear">Clear all</string>
+    <string name="news_filter_following">Following</string>
+    <string name="news_manage_button">Follows</string>
+    <string name="news_empty_following_title">No followed news yet</string>
+    <string name="news_empty_following_body">Follow topics or outlets to curate your personal news stream here and in For You.</string>
+
+    <!-- Chill Sesh Mode & Today Dashboard -->
+    <string name="today_title">Sesh Mode</string>
+    <string name="sesh_mode_title">Sesh Mode</string>
+    <string name="sesh_mode_subtitle">Breathe, unwind, stay present</string>
+    <string name="sesh_mode_pill">Sesh</string>
+    <string name="sesh_mode_strain_pick">What are you smoking?</string>
+    <string name="sesh_mode_setup_subtitle">Enter your strain details to get started. Location is optional.</string>
+    <string name="sesh_mode_location_optional">Location (Optional)</string>
+    <string name="sesh_mode_location_hint">e.g. Back porch, Sunset lookout…</string>
+    <string name="sesh_mode_continue">Continue to Sesh</string>
+    <string name="sesh_mode_tap_to_start">Tap anywhere on screen to start your sesh</string>
+    <string name="sesh_mode_tap_to_hit">Tap anywhere to log a hit</string>
+    <string name="sesh_mode_moments_title">Highlight a moment</string>
+    <string name="sesh_mode_moment_custom_hint">Quick note (e.g. Sunset view, good vibe)…</string>
+    <string name="sesh_mode_finish_save">Finish &amp; Save Sesh</string>
+    <string name="strain_of_the_day">Strain of the Day</string>
+    <string name="curated_daily_pick">Daily Botanical Spotlight</string>
+    <string name="action_close_daily_slide">Close daily spotlight</string>
+    <string name="daily_note_label">Today\'s Note</string>
+    <string name="daily_slide_continue">Enter TerpKit</string>
+    <string name="from_your_stash">From Your Stash</string>
+    <string name="live_session_title">Live Session</string>
+    <string name="timer_start">Start</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_reset">Reset</string>
+    <string name="timer_finish_log">Finish &amp; Log</string>
+    <string name="hit_add_tap">+ Hit</string>
+    <string name="hit_label">Hits</string>
+    <string name="moment_add_tap">Moment</string>
+    <string name="moment_dialog_title">Highlight a Moment</string>
+    <string name="moment_hint">What happened right now? e.g. Sunset hit, deep laugh</string>
+    <string name="cadence_title">Weekly Cadence</string>
+    <string name="tbreak_active_title">Tolerance Break</string>
+    <string name="recent_sessions_title">Recent Sessions</string>
+    <string name="see_all">See all</string>
+
+    <!-- Journal & Log Form -->
+    <string name="journal_title">Journal</string>
+    <string name="journal_view_timeline">Timeline</string>
+    <string name="journal_view_calendar">Calendar</string>
+    <string name="journal_view_by_strain">By Strain</string>
+    <string name="journal_search_hint">Search strains, effects, terpenes, notes…</string>
+    <string name="journal_empty_title">Your journal is waiting</string>
+    <string name="journal_empty_body">Tap Log Sesh whenever you partake to record strain type, feeling score, and highlights.</string>
+    <string name="calendar_prev_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_sessions_label">Sessions</string>
+    <string name="calendar_hits_label">Total Hits</string>
+    <string name="calendar_active_days_label">Active Days</string>
+    <string name="calendar_no_sessions_day">No smoking sessions logged on this day.</string>
+    <string name="calendar_log_for_day">Log for %1$s</string>
+    <string name="log_form_title_new">Log Session</string>
+    <string name="log_form_title_edit">Edit Session</string>
+    <string name="quick_fill_stash">Quick-fill from Stash</string>
+    <string name="label_strain_name">Strain Name</string>
+    <string name="hint_strain_name">e.g. Blue Dream, Northern Lights</string>
+    <string name="label_strain_type">Strain Type</string>
+    <string name="label_method">Method</string>
+    <string name="label_time_of_day">Date &amp; Time of Day</string>
+    <string name="label_feeling_scale">How Do You Feel? (1–10)</string>
+    <string name="label_intention">Session Intention</string>
+    <string name="label_setting">Setting</string>
+    <string name="label_mood_checkin">How You Felt (Before → After)</string>
+    <string name="label_smoke_spot">Smoke Spot (Optional)</string>
+    <string name="label_session_moments">Session Moments</string>
+    <string name="label_side_effects">Side Effects Watch</string>
+    <string name="label_potency_dosage">Potency &amp; Dosage (Optional)</string>
+    <string name="label_thc_percent">THC %</string>
+    <string name="label_cbd_percent">CBD %</string>
+    <string name="label_dosage">Dosage</string>
+    <string name="hint_dosage">e.g. 0.25g, 2 puffs, 10mg</string>
+    <string name="label_terpenes">Dominant Terpenes</string>
+    <string name="label_aromas">Aroma Notes</string>
+    <string name="label_effects">Effects &amp; Mood</string>
+    <string name="label_rating">Session Rating</string>
+    <string name="label_notes">Personal Notes</string>
+    <string name="hint_notes">How was the flavor, setting, onset, or clarity?</string>
+    <string name="action_save_entry">Save Entry</string>
+    <string name="action_update_entry">Update Entry</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Strain Finder -->
+    <string name="finder_title">Strain Finder</string>
+    <string name="finder_search_hint">Search real strains, genetics, aromas…</string>
+    <string name="finder_use_in_log">Log This Strain</string>
+    <string name="finder_save_stash">Save to Stash</string>
+
+    <!-- Smoke Spots -->
+    <string name="spots_title">Smoke Spots</string>
+    <string name="spots_save_pin">Save Spot</string>
+    <string name="spots_use_location">My Location</string>
+    <string name="spots_empty_hint">Long-press anywhere on the map or use your location to pin a favorite smoke spot.</string>
+
+    <!-- Rare Collectible Cards -->
+    <string name="cards_title">Art Cards &amp; Packs</string>
+    <string name="cards_subtitle">Collect 540 real-strain art cards across 90 cultivars &amp; 6 rarities, rip weekly foil packs, and swap with the community.</string>
+    <string name="cards_unlocked_banner">Botanical Art Card Unlocked</string>
+    <string name="cards_empty_title">Your card vault is ready</string>
+    <string name="cards_empty_body">Check in daily for free weekly foil packs, log sessions for bonus drops, or trade with collectors.</string>
+
+    <!-- Social Feed -->
+    <string name="feed_title">TerpKit</string>
+    <string name="feed_tab_for_you">For You</string>
+    <string name="feed_tab_following">Following</string>
+    <string name="feed_tab_nearby">Nearby</string>
+    <string name="feed_share_post">Share Sesh</string>
+    <string name="feed_empty_title">No community posts yet</string>
+    <string name="feed_empty_body">Share a favorite strain, session photo, or clip with the community.</string>
+    <string name="feed_pick_media">Add Photo or Video</string>
+
+    <!-- Stash -->
+    <string name="stash_title">Stash Shelf</string>
+    <string name="stash_add">Add Strain</string>
+    <string name="stash_empty_title">Build your personal stash</string>
+    <string name="stash_empty_body">Save strains you keep on hand for 1-tap quick-fill logging and daily spotlights.</string>
+
+    <!-- Insights & T-Break -->
+    <string name="insights_title">Insights</string>
+    <string name="insights_weekly_cadence">7-Day Session Cadence</string>
+    <string name="insights_type_balance">Strain Type Balance</string>
+    <string name="insights_top_effects">Most Felt Effects</string>
+    <string name="insights_top_terpenes">Recurring Terpenes</string>
+    <string name="tbreak_start">Start Tolerance Break</string>
+    <string name="tbreak_end">End Break</string>
+    <string name="tbreak_goal_label">Break Goal</string>
+    <string name="weekly_goal_label">Weekly Target</string>
+
+    <!-- Customizable Social Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_edit">Edit Profile</string>
+    <string name="profile_save">Save Profile</string>
+    <string name="profile_bio_placeholder">Add a bio so the community can feel your vibe…</string>
+    <string name="profile_empty_posts_own">You haven\'t shared any sessions yet. Share a sesh from Home Feed to showcase your taste.</string>
+    <string name="profile_empty_posts_other">No shared sessions from this member yet.</string>
+    <string name="profile_pick_photo">Choose Photo</string>
+    <string name="profile_remove_photo">Use Emoji</string>
+    <string name="profile_orbit_title">Floating Emojis Around Avatar</string>
+    <string name="profile_orbit_subtitle">Pick up to 6 emojis that orbit your profile picture</string>
+    <string name="profile_vibes_title">Vibe Tags</string>
+    <string name="profile_vibes_subtitle">Choose up to 6 personality tags</string>
+    <string name="profile_view_action">View %1$s\'s profile</string>
+
+    <!-- Errors & Confirmations -->
+    <string name="error_strain_required">Please enter a strain name</string>
+    <string name="error_generic_load">Something went wrong loading your data.</string>
+    <string name="retry">Retry</string>
+    <string name="delete_confirm_title">Delete this entry?</string>
+    <string name="delete_confirm_body">This entry will be permanently removed from your journal.</string>
+</resources>

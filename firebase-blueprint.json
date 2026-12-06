@@ -1,0 +1,316 @@
+{
+  "entities": {
+    "SessionEntry": {
+      "title": "SessionEntry",
+      "description": "A logged cannabis session and strain journal entry owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "strainName": { "type": "string" },
+        "strainType": { "type": "string", "enum": ["Indica", "Sativa", "Hybrid", "CBD"] },
+        "method": { "type": "string", "enum": ["Joint", "Pipe", "Bong", "Vape", "Dab", "Edible", "Other"] },
+        "thcPercent": { "type": "number" },
+        "cbdPercent": { "type": "number" },
+        "dosage": { "type": "string" },
+        "intention": { "type": "string" },
+        "setting": { "type": "string" },
+        "moodBefore": { "type": "integer" },
+        "moodAfter": { "type": "integer" },
+        "feelingRating": { "type": "integer" },
+        "timeOfDay": { "type": "string" },
+        "sessionTimestampMillis": { "type": "integer" },
+        "terpenes": { "type": "array" },
+        "aromas": { "type": "array" },
+        "effects": { "type": "array" },
+        "sideEffects": { "type": "array" },
+        "rating": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "hitCount": { "type": "integer" },
+        "moments": { "type": "array" },
+        "spotId": { "type": "string" },
+        "spotName": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "strainName", "strainType", "method",
+        "thcPercent", "cbdPercent", "dosage",
+        "terpenes", "aromas", "effects", "rating",
+        "durationSeconds", "notes",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "StashStrain": {
+      "title": "StashStrain",
+      "description": "A saved strain in the user's personal stash shelf for quick-fill logging.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "strainType": { "type": "string", "enum": ["Indica", "Sativa", "Hybrid", "CBD"] },
+        "thcPercent": { "type": "number" },
+        "cbdPercent": { "type": "number" },
+        "terpenes": { "type": "array" },
+        "aromas": { "type": "array" },
+        "favorite": { "type": "boolean" },
+        "inStock": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "name", "strainType", "thcPercent", "cbdPercent",
+        "terpenes", "aromas", "favorite", "inStock", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "SmokeSpot": {
+      "title": "SmokeSpot",
+      "description": "A user-pinned favorite smoke spot with latitude/longitude and notes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "notes": { "type": "string" },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "latitude", "longitude", "notes", "favorite", "createdAt", "updatedAt"]
+    },
+    "CollectibleCard": {
+      "title": "CollectibleCard",
+      "description": "An ultra-rare (~5% drop chance) collectible botanical strain card earned when logging.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "strainName": { "type": "string" },
+        "strainType": { "type": "string", "enum": ["Indica", "Sativa", "Hybrid", "CBD"] },
+        "effects": { "type": "array" },
+        "terpenes": { "type": "array" },
+        "thcLabel": { "type": "string" },
+        "rarityTier": { "type": "string", "enum": ["Ultra Rare", "Prismatic"] },
+        "cardSeed": { "type": "integer" },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "strainName", "strainType", "effects", "terpenes", "thcLabel", "rarityTier", "cardSeed", "unlockedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "A community session post sharing strain, effects, mood shift, and photo or video.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "strainName": { "type": "string" },
+        "strainType": { "type": "string", "enum": ["Indica", "Sativa", "Hybrid", "CBD"] },
+        "effects": { "type": "array" },
+        "hitCount": { "type": "integer" },
+        "moodBefore": { "type": "integer" },
+        "moodAfter": { "type": "integer" },
+        "caption": { "type": "string" },
+        "spotName": { "type": "string" },
+        "hasLocation": { "type": "boolean" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "areaLabel": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["NONE", "IMAGE", "VIDEO"] },
+        "thumbnailBase64": { "type": "string" },
+        "localMediaUri": { "type": "string" },
+        "likeCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId", "authorName", "strainName", "strainType", "effects",
+        "hitCount", "moodBefore", "moodAfter", "caption", "spotName",
+        "mediaType", "thumbnailBase64", "localMediaUri", "likeCount", "createdAt"
+      ]
+    },
+    "FollowingEntry": {
+      "title": "FollowingEntry",
+      "description": "A user-scoped record of a community creator that the user follows.",
+      "type": "object",
+      "properties": {
+        "targetUserId": { "type": "string" },
+        "targetName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUserId", "targetName", "createdAt"]
+    },
+    "WellnessSettings": {
+      "title": "WellnessSettings",
+      "description": "User preferences for weekly session cadence and tolerance break tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "weeklySessionGoal": { "type": "integer" },
+        "tBreakActive": { "type": "boolean" },
+        "tBreakGoalDays": { "type": "integer" },
+        "tBreakStartedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "weeklySessionGoal", "tBreakActive", "tBreakGoalDays", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customizable social profile showcasing avatar photo or emoji, floating emojis around avatar, bio, themes, and vibe tags.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "handle": { "type": "string" },
+        "bio": { "type": "string" },
+        "statusText": { "type": "string" },
+        "avatarEmoji": { "type": "string" },
+        "avatarPhotoBase64": { "type": "string" },
+        "orbitingEmojis": { "type": "array" },
+        "bannerTheme": { "type": "string", "enum": ["FOREST", "TWILIGHT", "SUNSET", "LAVENDER", "COSMIC", "EMBER"] },
+        "accentTheme": { "type": "string", "enum": ["SAGE", "AMBER", "LAVENDER", "TEAL", "ROSE", "SKY"] },
+        "avatarFrame": { "type": "string", "enum": ["NONE", "GLOW", "DOUBLE", "BOTANICAL", "PRISM"] },
+        "favoriteStrain": { "type": "string" },
+        "preferredMethod": { "type": "string" },
+        "vibeTags": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "displayName", "handle", "bio", "statusText",
+        "avatarEmoji", "avatarPhotoBase64", "orbitingEmojis",
+        "bannerTheme", "accentTheme", "avatarFrame",
+        "favoriteStrain", "preferredMethod", "vibeTags", "updatedAt"
+      ]
+    },
+    "NewsPreferences": {
+      "title": "NewsPreferences",
+      "description": "User-scoped followed cannabis news topics and outlets shown inside the For You feed.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "followedTopics": { "type": "array", "items": { "type": "string" } },
+        "followedSources": { "type": "array", "items": { "type": "string" } },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "followedTopics", "followedSources", "updatedAt"]
+    },
+    "CardTrade": {
+      "title": "CardTrade",
+      "description": "Community peer-to-peer collectible strain art card trade listings and swap state machine.",
+      "type": "object",
+      "properties": {
+        "status": { "type": "string", "enum": ["OPEN", "PROPOSED", "ACCEPTED", "COMPLETED", "CANCELLED"] },
+        "proposerId": { "type": "string" },
+        "proposerName": { "type": "string" },
+        "proposerIsMaker": { "type": "boolean" },
+        "offeredCardId": { "type": "string" },
+        "offeredCatalogId": { "type": "string" },
+        "offeredStrainName": { "type": "string" },
+        "offeredStrainType": { "type": "string" },
+        "offeredRarity": { "type": "string" },
+        "offeredThcLabel": { "type": "string" },
+        "offeredCardSeed": { "type": "integer" },
+        "offeredEffects": { "type": "array", "items": { "type": "string" } },
+        "offeredTerpenes": { "type": "array", "items": { "type": "string" } },
+        "wantedNote": { "type": "string" },
+        "responderId": { "type": "string" },
+        "responderName": { "type": "string" },
+        "responderIsMaker": { "type": "boolean" },
+        "responderCardId": { "type": "string" },
+        "responderCatalogId": { "type": "string" },
+        "responderStrainName": { "type": "string" },
+        "responderStrainType": { "type": "string" },
+        "responderRarity": { "type": "string" },
+        "responderThcLabel": { "type": "string" },
+        "responderCardSeed": { "type": "integer" },
+        "responderEffects": { "type": "array", "items": { "type": "string" } },
+        "responderTerpenes": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["status", "proposerId", "proposerName", "offeredStrainName", "offeredRarity", "createdAt", "updatedAt"]
+    },
+    "WonderTradeCapsule": {
+      "title": "WonderTradeCapsule",
+      "description": "Blind mystery 1-for-1 card swap capsule in the community Wonder Trade pool.",
+      "type": "object",
+      "properties": {
+        "status": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderIsMaker": { "type": "boolean" },
+        "senderCard": { "type": "object" },
+        "matcherId": { "type": "string" },
+        "matcherName": { "type": "string" },
+        "matcherIsMaker": { "type": "boolean" },
+        "matcherCard": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["status", "senderId", "senderName", "senderCard", "createdAt", "updatedAt"]
+    },
+    "PackProgress": {
+      "title": "PackProgress",
+      "description": "Weekly 7-day app check-in tracker and sealed card pack inventory.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "checkInDays": { "type": "array", "items": { "type": "string" } },
+        "lastCheckInDay": { "type": "string" },
+        "weeksCompleted": { "type": "integer" },
+        "unopenedPacks": { "type": "array", "items": { "type": "string" } },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "checkInDays", "lastCheckInDay", "weeksCompleted", "unopenedPacks", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/SessionEntry" },
+      "description": "User-scoped collection of cannabis strain and session log entries."
+    },
+    "/users/{userId}/stash/{strainId}": {
+      "schema": { "$ref": "#/entities/StashStrain" },
+      "description": "User-scoped personal stash shelf of strains for quick-fill logging."
+    },
+    "/users/{userId}/spots/{spotId}": {
+      "schema": { "$ref": "#/entities/SmokeSpot" },
+      "description": "User-scoped saved smoke spots pinned on Google Maps."
+    },
+    "/users/{userId}/cards/{cardId}": {
+      "schema": { "$ref": "#/entities/CollectibleCard" },
+      "description": "User-scoped ultra-rare collectible botanical strain cards."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/WellnessSettings" },
+      "description": "User-scoped wellness cadence and tolerance break settings (doc id: wellness)."
+    },
+    "/users/{userId}/settings/news": {
+      "schema": { "$ref": "#/entities/NewsPreferences" },
+      "description": "User-scoped followed cannabis news topics and outlets for the For You feed."
+    },
+    "/users/{userId}/settings/packProgress": {
+      "schema": { "$ref": "#/entities/PackProgress" },
+      "description": "User-scoped weekly 7-day app check-in stamps and unopened booster packs."
+    },
+    "/users/{userId}/following/{targetUserId}": {
+      "schema": { "$ref": "#/entities/FollowingEntry" },
+      "description": "User-scoped list of followed community authors."
+    },
+    "/communityPosts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Publicly readable community feed of shared sessions, strains, photos, clips, and optional area location."
+    },
+    "/userProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Publicly readable (to signed-in members), owner-writable customizable social user profiles (isMaker restricted to verified app maker, single-step tradeKudos increment allowed)."
+    },
+    "/cardTrades/{tradeId}": {
+      "schema": { "$ref": "#/entities/CardTrade" },
+      "description": "Peer-to-peer collectible card trade listings supporting 1-3 card bundles, direct invites, turn-based counter-offers, and kudos."
+    },
+    "/wonderTrades/{capsuleId}": {
+      "schema": { "$ref": "#/entities/WonderTradeCapsule" },
+      "description": "Blind mystery 1-for-1 card swap capsules visible to signed-in collectors."
+    }
+  }
+}
